@@ -1,20 +1,21 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth';
-import { set } from 'firebase/database';
+import { get, ref, set } from 'firebase/database';
+import { useEffect, useState } from 'react';
 import { ZegoUIKitPrebuilt } from '@zegocloud/zego-uikit-prebuilt';
 import { createRoom, findRoom, subscribeToRooms, trackParticipant } from './rooms';
 import App from './App';
 
 let mockUser = null;
 const mockSessionListeners = new Set();
-const mockJoinRoom = jest.fn();
-const mockDestroy = jest.fn();
+const mockJoinRoom = vi.fn();
+const mockDestroy = vi.fn();
 
-jest.mock('./firebase', () => ({ auth: {}, database: {} }));
-jest.mock('react-firebase-hooks/auth', () => ({
+vi.mock('./firebase', () => ({ auth: {}, database: {} }));
+vi.mock('react-firebase-hooks/auth', () => ({
   useAuthState() {
-    const { useEffect, useState } = require('react');
+
     const [user, setUser] = useState(mockUser);
     useEffect(() => {
       mockSessionListeners.add(setUser);
@@ -23,32 +24,32 @@ jest.mock('react-firebase-hooks/auth', () => ({
     return [user, false, undefined];
   },
 }));
-jest.mock('firebase/auth', () => ({
-  createUserWithEmailAndPassword: jest.fn(),
-  signInWithEmailAndPassword: jest.fn(),
-  signOut: jest.fn(),
-  updateProfile: jest.fn(),
+vi.mock('firebase/auth', () => ({
+  createUserWithEmailAndPassword: vi.fn(),
+  signInWithEmailAndPassword: vi.fn(),
+  signOut: vi.fn(),
+  updateProfile: vi.fn(),
 }));
-jest.mock('firebase/database', () => ({ get: jest.fn(), ref: jest.fn(), set: jest.fn() }));
-jest.mock('./rooms', () => ({
+vi.mock('firebase/database', () => ({ get: vi.fn(), ref: vi.fn(), set: vi.fn() }));
+vi.mock('./rooms', () => ({
   ROOM_CAPACITY: 4,
   countParticipants: (room) => Object.keys(room.participants || {}).length,
-  createRoom: jest.fn(),
-  findRoom: jest.fn(),
-  subscribeToRooms: jest.fn(),
-  trackParticipant: jest.fn(),
+  createRoom: vi.fn(),
+  findRoom: vi.fn(),
+  subscribeToRooms: vi.fn(),
+  trackParticipant: vi.fn(),
 }));
-jest.mock('react-typical', () => ({ __esModule: true, default: ({ steps }) => steps[0] }));
-jest.mock('react-chrono', () => ({ Chrono: () => null }));
-jest.mock('@zegocloud/zego-uikit-prebuilt', () => ({
+
+vi.mock('react-chrono', () => ({ Chrono: () => null }));
+vi.mock('@zegocloud/zego-uikit-prebuilt', () => ({
   ZegoUIKitPrebuilt: {
     VideoConference: 'VideoConference',
-    create: jest.fn(() => ({ joinRoom: mockJoinRoom, destroy: mockDestroy })),
-    generateKitTokenForProduction: jest.fn(() => 'kit-token'),
+    create: vi.fn(() => ({ joinRoom: mockJoinRoom, destroy: mockDestroy })),
+    generateKitTokenForProduction: vi.fn(() => 'kit-token'),
   },
 }));
 
-const user = { uid: 'user-1', displayName: 'Anup', getIdToken: jest.fn().mockResolvedValue('firebase-token') };
+const user = { uid: 'user-1', displayName: 'Anup', getIdToken: vi.fn().mockResolvedValue('firebase-token') };
 const room = {
   key: 'room-key',
   collection: 'rooms',
@@ -74,18 +75,18 @@ function fillField(label, value) {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   user.getIdToken.mockResolvedValue('firebase-token');
   ZegoUIKitPrebuilt.create.mockReturnValue({ joinRoom: mockJoinRoom, destroy: mockDestroy });
   ZegoUIKitPrebuilt.generateKitTokenForProduction.mockReturnValue('kit-token');
-  const { get, ref } = require('firebase/database');
+
   get.mockResolvedValue({ val: () => null });
   ref.mockImplementation((database, path) => path);
   set.mockResolvedValue();
   findRoom.mockResolvedValue(room);
   subscribeToRooms.mockImplementation((onRooms) => {
     onRooms([room]);
-    return jest.fn();
+    return vi.fn();
   });
 });
 
@@ -129,11 +130,11 @@ test('login returns to the shared room and logout clears the session', async () 
   expect(findRoom).toHaveBeenCalledWith('room-code');
 
   fireEvent.click(screen.getByRole('button', { name: 'Logout' }));
-  expect(await screen.findByRole('link', { name: 'Sign up' })).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('link', { name: 'Sign up' })).toBeInTheDocument());
 });
 
 test('the directory reacts to capacity changes and supports joining by code', async () => {
-  const unsubscribe = jest.fn();
+  const unsubscribe = vi.fn();
   subscribeToRooms.mockImplementation((onRooms) => {
     onRooms([{ ...room, participants: { a: 'a', b: 'b', c: 'c', d: 'd' } }]);
     return unsubscribe;
@@ -159,7 +160,7 @@ test('an unlisted room opens only after it is saved', async () => {
   Object.defineProperty(window, 'crypto', { configurable: true, value: { randomUUID: () => newRoomCode } });
   let finishCreate;
   createRoom.mockImplementation(() => new Promise((resolve) => { finishCreate = resolve; }));
-  const { get } = require('firebase/database');
+
   get.mockResolvedValue({ val: () => ({ stream: room.stream }) });
   findRoom.mockResolvedValue({ ...room, key: newRoomCode, roomCode: newRoomCode, collection: 'privateRooms' });
 
@@ -190,9 +191,9 @@ test('an unlisted room opens only after it is saved', async () => {
 });
 
 test('the video call uses a server token and cleans up presence and the SDK', async () => {
-  const stopTracking = jest.fn();
+  const stopTracking = vi.fn();
   trackParticipant.mockReturnValue(stopTracking);
-  window.fetch = jest.fn().mockResolvedValue({
+  window.fetch = vi.fn().mockResolvedValue({
     ok: true,
     json: async () => ({ appId: 123, token: 'provider-token', userId: 'video-user' }),
   });

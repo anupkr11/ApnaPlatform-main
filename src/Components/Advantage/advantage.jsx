@@ -1,5 +1,4 @@
 import React from 'react'
-import Typical from 'react-typical'
 import { Chrono } from "react-chrono";
 import img1 from './images/joinRoom.png'
 import './advantage.css'
@@ -39,21 +38,13 @@ const advantage = () => {
                     <div className='col-lg-1'></div>
                     <div className='col-lg-6'>
                         <h3 className="ad-head">
-                            <Typical
-                                steps={['NO SOFTWARE DOWNLOADS', 1000, 'NO SOFTWARE DOWNLOADS', 1000]}
-                                loop={Infinity}
-                                wrapper="p"
-                            />
+                            NO SOFTWARE DOWNLOADS
                         </h3>
                         <p className="ad-para my-5">
                             If you have access to a computer/tablet and an internet connection, you’re ready to use our service. You’ll never need any downloading.
                         </p>
                         <h3 className="ad-head my-5">
-                            <Typical
-                                steps={['REDUCE STRESS & ANXIETY', 1000, 'REDUCE STRESS & ANXIETY', 1000]}
-                                loop={Infinity}
-                                wrapper="p"
-                            />
+                            REDUCE STRESS & ANXIETY
                         </h3>
                         <p className="ad-para">
                             Doubts about how to answer tricky interview questions may stress you out & create anxiety. Get over your nerves with mock interviews.
@@ -63,21 +54,13 @@ const advantage = () => {
                         <div className='col-lg-1'></div>
                         <div className='col-lg-6'>
                             <h3 className="ad-head">
-                                <Typical
-                                    steps={['BOOST CONFIDENCE', 1000, 'BOOST CONFIDENCE', 1000]}
-                                    loop={Infinity}
-                                    wrapper="p"
-                                />
+                                BOOST CONFIDENCE
                             </h3>
                             <p className="ad-para my-5">
                                 Test drive your answers with experts to improve your skills & experience and boost confidence.
                             </p>
                             <h3 className="ad-head my-5">
-                                <Typical
-                                    steps={['BEHAVIOURAL INTERVIEW QUESTIONS', 1000, 'BEHAVIOURAL INTERVIEW QUESTIONS', 1000]}
-                                    loop={Infinity}
-                                    wrapper="p"
-                                />
+                                BEHAVIOURAL INTERVIEW QUESTIONS
                             </h3>
                             <p className="ad-para">
                                 Mastering questions like -'Tell me about a time you failed' show you have the skills & competencies needed for the job.

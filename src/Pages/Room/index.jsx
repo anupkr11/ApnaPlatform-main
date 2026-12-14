@@ -4,11 +4,11 @@ import NavBar from '../../Components/NavBar/navbar';
 import LocalVideoCall from './LocalVideoCall';
 import { countParticipants, findRoom, ROOM_CAPACITY, trackParticipant } from '../../rooms';
 
-const localPreview = process.env.NODE_ENV === 'development' &&
-  process.env.REACT_APP_USE_FIREBASE_EMULATORS === 'true' && !process.env.REACT_APP_ZEGO_TOKEN_URL;
+const localPreview = import.meta.env.DEV &&
+  import.meta.env.REACT_APP_USE_FIREBASE_EMULATORS === 'true' && !import.meta.env.REACT_APP_ZEGO_TOKEN_URL;
 
-const tokenUrl = process.env.REACT_APP_ZEGO_TOKEN_URL || (
-  process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:3001/api/room-token' : '/api/room-token'
+const tokenUrl = import.meta.env.REACT_APP_ZEGO_TOKEN_URL || (
+  import.meta.env.DEV ? 'http://127.0.0.1:3001/api/room-token' : '/api/room-token'
 );
 
 async function requestVideoToken(room, user, signal) {
@@ -19,8 +19,10 @@ async function requestVideoToken(room, user, signal) {
     headers: { Authorization: 'Bearer ' + await user.getIdToken() },
     signal,
   });
-  if (response.status === 409) throw new Error('This room is full. Go back and try again when a seat opens.');
-  if (!response.ok) throw new Error('Could not connect to the video service. Try again in a moment.');
+  if (response.status === 409) throw new Error('This room is full. Try again when a seat opens.');
+  if (response.status === 401) throw new Error('Your session expired. Sign in again and reopen the room.');
+  if (response.status === 403 || response.status === 404) throw new Error('This room is no longer available.');
+  if (!response.ok) throw new Error('The video service is temporarily unavailable. Try again in a moment.');
 
   const credentials = await response.json();
   if (!Number.isInteger(credentials.appId) || !credentials.token || !credentials.userId) {
@@ -34,6 +36,14 @@ function VideoCall({ room, user, onClose }) {
   const [error, setError] = useState('');
   const [warning, setWarning] = useState('');
   const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+
+  function retry() {
+    setError('');
+    setWarning('');
+    setLoading(true);
+    setAttempt((previous) => previous + 1);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -89,13 +99,18 @@ function VideoCall({ room, user, onClose }) {
       stopTracking?.();
       meeting?.destroy();
     };
-  }, [room, user, onClose]);
+  }, [room, user, onClose, attempt]);
 
   return (
     <section aria-label="Video call">
       {loading && <p role="status">Connecting to video…</p>}
       {warning && <p role="status">{warning}</p>}
-      {error && <p role="alert" className="text-danger">{error}</p>}
+      {error && (
+        <>
+          <p role="alert" className="text-danger">{error}</p>
+          <button type="button" className="btn btn-primary" onClick={retry}>Retry video call</button>
+        </>
+      )}
       <div ref={container} style={{ height: error ? 0 : '75vh' }} />
     </section>
   );

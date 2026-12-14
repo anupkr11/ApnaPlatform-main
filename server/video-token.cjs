@@ -1,5 +1,8 @@
 const { createCipheriv, randomBytes, randomUUID } = require('node:crypto');
 const { createServer } = require('node:http');
+const { readFileSync } = require('node:fs');
+const { extname, join } = require('node:path');
+const express = require('express');
 
 const roomKeyPattern = /^[a-zA-Z0-9_-]{1,64}$/;
 const tokenLifetimeSeconds = 3600;
@@ -33,14 +36,23 @@ function createRoomToken(appId, secret, userId, roomId) {
   return '04' + Buffer.concat([prefix, iv, encryptedLength, encrypted, Buffer.from([1])]).toString('base64');
 }
 
-function startServer() {
+function startServer({ serveWeb = false } = {}) {
+  const webDirectory = join(__dirname, '..', 'build');
+  const indexFile = join(webDirectory, 'index.html');
+  const firebaseConfig = serveWeb ? readBuildConfig(webDirectory, indexFile) : {
+    apiKey: process.env.REACT_APP_API_KEY,
+    databaseURL: process.env.REACT_APP_DATABASE_URL,
+  };
   const appId = Number(process.env.ZEGO_APP_ID);
   const secret = Buffer.from(process.env.ZEGO_SERVER_SECRET || '', 'utf8');
-  const firebaseApiKey = process.env.REACT_APP_API_KEY;
-  const firebaseDatabaseUrl = process.env.REACT_APP_DATABASE_URL;
-  const useEmulators = process.env.NODE_ENV !== 'production' && process.env.REACT_APP_USE_FIREBASE_EMULATORS === 'true';
-  if (!Number.isInteger(appId) || appId < 1 || appId > 0xffffffff || secret.length !== 32 || !firebaseApiKey || !firebaseDatabaseUrl) {
-    throw new Error('Set ZEGO_APP_ID, ZEGO_SERVER_SECRET (32 bytes), REACT_APP_API_KEY and REACT_APP_DATABASE_URL.');
+  const firebaseApiKey = firebaseConfig.apiKey;
+  const firebaseDatabaseUrl = firebaseConfig.databaseURL;
+  const useEmulators = !serveWeb && process.env.NODE_ENV !== 'production' && process.env.REACT_APP_USE_FIREBASE_EMULATORS === 'true';
+  if (!Number.isInteger(appId) || appId < 1 || appId > 0xffffffff || secret.length !== 32) {
+    throw new Error('Set ZEGO_APP_ID and ZEGO_SERVER_SECRET (32 bytes).');
+  }
+  if (!firebaseApiKey || !firebaseDatabaseUrl) {
+    throw new Error('Set REACT_APP_API_KEY and REACT_APP_DATABASE_URL.');
   }
 
   const origins = new Set((process.env.APNA_WEB_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000').split(',').map((origin) => origin.trim()));
@@ -51,7 +63,7 @@ function startServer() {
     : 'https://identitytoolkit.googleapis.com/v1/accounts:lookup');
   authUrl.searchParams.set('key', firebaseApiKey);
 
-  const server = createServer(async (request, response) => {
+  async function handleToken(request, response) {
     function respond(status, data) {
       response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       response.end(JSON.stringify(data));
@@ -116,17 +128,51 @@ function startServer() {
     } catch {
       respond(502, { error: 'Could not connect to the video service.' });
     }
-  });
+  }
 
-  const port = Number(process.env.ZEGO_TOKEN_PORT || 3001);
-  const host = process.env.ZEGO_TOKEN_HOST || '127.0.0.1';
-  server.listen(port, host, () => console.log('ApnaPlatform video token service listening on ' + host + ':' + server.address().port));
+  const handler = serveWeb ? createWebApp(webDirectory, indexFile, handleToken) : handleToken;
+  const server = createServer(handler);
+  const port = Number((serveWeb && process.env.PORT) || process.env.ZEGO_TOKEN_PORT || 3001);
+  const host = process.env.ZEGO_TOKEN_HOST || (serveWeb ? '0.0.0.0' : '127.0.0.1');
+  server.listen(port, host, () => console.log('ApnaPlatform listening on ' + host + ':' + server.address().port));
   return server;
+}
+
+function readBuildConfig(webDirectory, indexFile) {
+  try {
+    readFileSync(indexFile);
+    return JSON.parse(readFileSync(join(webDirectory, '.firebase-config.json'), 'utf8'));
+  } catch {
+    throw new Error('Run npm run build with Firebase web configuration before starting the production app.');
+  }
+}
+
+function createWebApp(webDirectory, indexFile, handleToken) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use((request, response, next) => {
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+  app.get('/healthz', (request, response) => response.json({ status: 'ok' }));
+  app.all('/api/room-token', handleToken);
+  app.use('/api', (request, response) => response.status(404).json({ error: 'Not found.' }));
+  app.use('/assets', express.static(join(webDirectory, 'assets'), { immutable: true, maxAge: '1y' }));
+  app.use(express.static(webDirectory, { index: false }));
+  app.use((request, response) => {
+    if (['GET', 'HEAD'].includes(request.method) && request.accepts('html') && !extname(request.path)) {
+      response.setHeader('Cache-Control', 'no-cache');
+      return response.sendFile(indexFile);
+    }
+    response.sendStatus(404);
+  });
+  return app;
 }
 
 if (require.main === module) {
   try {
-    startServer();
+    startServer({ serveWeb: process.argv.includes('--serve-web') });
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

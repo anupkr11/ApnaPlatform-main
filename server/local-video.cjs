@@ -1,9 +1,9 @@
 const { randomUUID } = require('node:crypto');
 
-module.exports = function registerLocalVideo(app) {
+module.exports = function registerLocalVideo(app, databaseUrl) {
   const rooms = new Map();
   const sessions = new Map();
-  const databaseName = new URL(process.env.REACT_APP_DATABASE_URL).hostname.split('.')[0];
+  const databaseName = new URL(databaseUrl).hostname.split('.')[0];
 
   function send(member, event) {
     member.response.write(JSON.stringify(event) + '\n');
@@ -38,7 +38,7 @@ module.exports = function registerLocalVideo(app) {
       const id = randomUUID();
       const member = { id, name: user.displayName || 'Participant', ticket: randomUUID(), members, response };
       response.writeHead(200, { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no' });
-      // Disable compression buffering on the development server by flushing each write.
+      // Send each signaling event as one newline-delimited message.
       const peers = Array.from(members.values(), ({ id, name }) => ({ id, name }));
       rooms.set(path, members);
       members.set(id, member);
