@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: apnaplatform
+    runtime: node
+    repo: https://github.com/anupkr11/ApnaPlatform-main
+    branch: release-readiness
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:production
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: NODE_ENV
+        value: production
+      - key: REACT_APP_USE_FIREBASE_EMULATORS
+        value: "false"
+      - key: REACT_APP_API_KEY
+        value: "AIzaSyDcZu6I6S8c_LrqUQAx4EU_5WF8GflGRdY"
+      - key: REACT_APP_AUTH_DOMAIN
+        value: "apnaplatform-anupkr11.firebaseapp.com"
+      - key: REACT_APP_DATABASE_URL
+        value: "https://apnaplatform-anupkr11-default-rtdb.asia-southeast1.firebasedatabase.app"
+      - key: REACT_APP_PROJECT_ID
+        value: "apnaplatform-anupkr11"
+      - key: REACT_APP_APP_ID
+        value: "1:232738988927:web:3872554e0dd1250533f04a"
+      - key: ZEGO_APP_ID
+        sync: false
+      - key: ZEGO_SERVER_SECRET
+        sync: false

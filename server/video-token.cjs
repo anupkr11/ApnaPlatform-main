@@ -55,7 +55,7 @@ function startServer({ serveWeb = false } = {}) {
     throw new Error('Set REACT_APP_API_KEY and REACT_APP_DATABASE_URL.');
   }
 
-  const origins = new Set((process.env.APNA_WEB_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000').split(',').map((origin) => origin.trim()));
+  const origins = new Set((process.env.APNA_WEB_ORIGINS || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000,http://127.0.0.1:3000').split(',').map((origin) => origin.trim()));
   const configuredDatabase = new URL(firebaseDatabaseUrl);
   if (configuredDatabase.protocol !== 'https:') throw new Error('Set REACT_APP_DATABASE_URL to the Firebase HTTPS URL.');
   const authUrl = new URL(useEmulators
