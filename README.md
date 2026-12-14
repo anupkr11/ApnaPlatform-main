@@ -1,75 +1,44 @@
-# 🚀 ApnaPlatform - Real-Time Mock Interview & Collaboration Platform
+# ApnaPlatform
 
-ApnaPlatform is a modern web application designed to help job seekers practice mock interviews and group discussions in real time with peer candidate communities.
+ApnaPlatform is a mock interview and group discussion app. Users sign up, create listed or unlisted rooms, and invite peers for live audio and video calls. The room directory shows seat availability as people join and leave.
 
----
+## Stack
 
-## ✨ Key Features
+- React 18, React Router, Bootstrap, and Vite
+- Firebase Authentication and Realtime Database
+- A Node.js service for scoped ZEGOCLOUD room tokens
+- Browser WebRTC for local development with the Firebase Emulator Suite
 
-- 🔐 **User Authentication**: Secure signup and login powered by **Firebase Authentication**.
-- 📹 **Low-Latency Video Conferencing**: Multi-party video & audio rooms using **WebRTC** via `@zegocloud/zego-uikit-prebuilt`.
-- 🏷️ **Dynamic Room Creation**: Create listed rooms or share an invite link for an unlisted session.
-- 📊 **Live Room Directory**: Real-time view of active rooms, participant counts, and seat availability (max 4 per room).
-- 📱 **Responsive UI**: Built with Bootstrap 5 and custom CSS for cross-device support.
+## Local demo
 
----
+Use Node.js 24.12 or newer and Java 17 or newer for the pinned Firebase CLI.
 
-## 🛠️ Technology Stack
+1. Run `npm ci`.
+2. Create `.env.local` with `REACT_APP_USE_FIREBASE_EMULATORS=true`.
+3. Start Firebase in one terminal.
 
-- **Frontend**: React 18, React Router DOM v6, Bootstrap 5, React-Bootstrap
-- **Real-Time Video**: `@zegocloud/zego-uikit-prebuilt` (WebRTC)
-- **Backend & Database**: Firebase Authentication & Firebase Realtime Database
-- **Utilities**: React-Typical and browser-generated UUIDs
+   ```bash
+   npx --yes firebase-tools@14.12.0 emulators:start --only auth,database --project demo-apnaplatform
+   ```
 
----
+4. Run `npm start` in another terminal and open [localhost](http://127.0.0.1:3000).
 
-## 📂 Project Architecture & Guide
+Sign up, create a room, and open its invite in a second browser profile on the same computer. Select **Open video call** and **Join video call**, and allow camera and microphone access. Local accounts and rooms are stored in the emulators. To use a ZEGOCLOUD token endpoint during development, set `REACT_APP_ZEGO_TOKEN_URL` and restart the app.
 
-For a detailed technical analysis of the codebase, data flow diagrams, security considerations, and interview presentation scripts, check out [`INTERVIEW_GUIDE.md`](./INTERVIEW_GUIDE.md).
+Run the app test suite with `npm test`.
 
----
+## Deploy on a Node.js host
 
-## 🚀 Getting Started
+Use a Node.js 24.12+ service with an HTTPS URL. The production process serves the built website, handles direct links such as `/room/<code>`, and serves `/api/room-token` on the same origin.
 
-### Prerequisites
+1. Create a Firebase web app, enable Email/Password sign-in, and create a Realtime Database. Add the deployed hostname to Firebase Authentication's authorized domains. Apply [the database rules](./database.rules.json) in the Firebase Console or with `firebase deploy --only database --project <project-id>`. If the Firebase project serves other apps, merge the rules with the rules for their database paths before publishing.
+2. Set the five Firebase `REACT_APP_*` values from [the example environment file](./.env.example) in the host's build environment. Set `REACT_APP_USE_FIREBASE_EMULATORS=false`.
+3. Set `ZEGO_APP_ID`, `ZEGO_SERVER_SECRET`, and `APNA_WEB_ORIGINS` in the server environment. Use a new ZEGOCLOUD secret because an older version of this project exposed its secret in client code. Enable room privilege checks in ZEGOCLOUD for room-scoped tokens. Use the HTTPS app origin with no trailing slash for `APNA_WEB_ORIGINS`.
+4. Set the build command to `npm ci && npm run build` and the start command to `npm run start:production`. The server listens on the host's `PORT` and exposes `/healthz` for health checks.
+5. Verify the hosted URL in two browser sessions. Sign up, create a room, open its invite directly in the other session, and join with camera and mic enabled. Confirm that leaving releases a seat in the directory.
 
-- Node.js 22 or newer and npm.
-- A Firebase project with Email/Password authentication enabled and a Realtime Database, or the Firebase emulators for local testing.
-- A ZEGOCLOUD project to run video calls.
+The production build records its public Firebase API key and database URL for the token service, so the browser and server use the same Firebase project. ZEGOCLOUD's secret is read at server startup.
 
-### Run locally
+## Resume and interview notes
 
-1. Run `npm ci` in the project directory.
-2. Copy [`.env.example`](./.env.example) to `.env.local`. Fill in the Firebase web app values, the database URL, and `ZEGO_APP_ID` and `ZEGO_SERVER_SECRET` from the ZEGOCLOUD console. The ZEGOCLOUD secret is read by the Node server.
-3. Apply [`database.rules.json`](./database.rules.json) to your Realtime Database using the Firebase Console or `firebase deploy --only database --project <project-id>`. Merge the rules with any other paths your database uses before deploying to a shared project.
-4. Run `npm start` for the web app and `npm run start:video` in another terminal for the video token service. Open [localhost:3000](http://localhost:3000).
-
-The previous browser code exposed its ZEGOCLOUD secret. Rotate that credential in the ZEGOCLOUD console before reusing the original project. Enable the room privilege checks in ZEGOCLOUD when using room-scoped tokens. Production calls require HTTPS and a token service reachable at `/api/room-token` or the configured `REACT_APP_ZEGO_TOKEN_URL`. Configure `APNA_WEB_ORIGINS` with the deployed web app origin and route browser URLs such as `/room/<code>` to `index.html`.
-
-Sign up, select an engineering stream, and create a room. Listed rooms appear in the signed-in directory. Unlisted rooms can be opened by signed-in users with the invite link or room code. The directory counts users who have joined the video call.
-
-### Test with local Firebase
-
-Start the emulators in a separate terminal. Use Java 17 or newer with the pinned emulator CLI.
-
-```bash
-npx --yes firebase-tools@14.12.0 emulators:start --only auth,database --project demo-apnaplatform
-```
-
-Set these values in `.env.local` before starting the web app. Restart it after editing the file.
-
-```dotenv
-REACT_APP_USE_FIREBASE_EMULATORS=true
-REACT_APP_PROJECT_ID=demo-apnaplatform
-REACT_APP_DATABASE_URL=https://demo-apnaplatform-default-rtdb.firebaseio.com
-REACT_APP_AUTH_DOMAIN=demo-apnaplatform.firebaseapp.com
-REACT_APP_API_KEY=demo-key
-REACT_APP_APP_ID=1:123456789:web:demo
-```
-
-With the emulators running, start the web app with `npm start`. Open the same room in two browser profiles on this computer, choose **Open video call** and then **Join video call**. Allow camera and microphone access when prompted. The development server handles signaling and the browsers exchange audio and video directly. To use ZEGOCLOUD in development, set `REACT_APP_ZEGO_TOKEN_URL` to your running video token endpoint and restart the web app.
-
-```bash
-npm test -- --watchAll=false --runInBand
-npm run build
-```
+See the [interview guide](./INTERVIEW_GUIDE.md) for a resume bullet and a walkthrough of the architecture.
