@@ -1,76 +1,75 @@
-# Apna Platform
-Welcome to Apna Platform, a community-driven interview preparation platform. Connect with peers in your domain, share ideas, and conquer your fear of public speaking!
+# 🚀 ApnaPlatform - Real-Time Mock Interview & Collaboration Platform
 
-# Table of Contents
-About the Project
-Features
-Technologies Used
-Getting Started
-Installation
-Usage
-Contributing
-License
-Contact
+ApnaPlatform is a modern web application designed to help job seekers practice mock interviews and group discussions in real time with peer candidate communities.
 
-# About the Project
-Apna Platform is designed to help individuals prepare for interviews by providing a space to interact with others in the same field. By engaging in discussions and sharing knowledge, users can improve their communication skills and build confidence for public speaking.
+---
 
-# Features
-- Domain-Specific Interaction: Connect with peers in your professional domain.
-- Idea Sharing: Exchange ideas and strategies for interview preparation.
-- Public Speaking Practice: Reduce the fear of public speaking through interactive sessions.
+## ✨ Key Features
 
-# Technologies Used
-- React JS: Frontend framework for building the user interface.
-- Firebase: Backend-as-a-Service (BaaS) for database and authentication.
-- HTML: Markup language for structuring the web content.
-- Material UI 5: React component library for designing the user interface.
+- 🔐 **User Authentication**: Secure signup and login powered by **Firebase Authentication**.
+- 📹 **Low-Latency Video Conferencing**: Multi-party video & audio rooms using **WebRTC** via `@zegocloud/zego-uikit-prebuilt`.
+- 🏷️ **Dynamic Room Creation**: Create listed rooms or share an invite link for an unlisted session.
+- 📊 **Live Room Directory**: Real-time view of active rooms, participant counts, and seat availability (max 4 per room).
+- 📱 **Responsive UI**: Built with Bootstrap 5 and custom CSS for cross-device support.
 
-# Getting Started
-To get a local copy up and running, follow these simple steps.
+---
 
-# Prerequisites
-Node.js installed on your local machine.
-- Clone the repository:
-  git clone https://github.com/your-username/apna-platform.git
+## 🛠️ Technology Stack
 
-- Navigate to the project directory:
-  cd apna-platform
+- **Frontend**: React 18, React Router DOM v6, Bootstrap 5, React-Bootstrap
+- **Real-Time Video**: `@zegocloud/zego-uikit-prebuilt` (WebRTC)
+- **Backend & Database**: Firebase Authentication & Firebase Realtime Database
+- **Utilities**: React-Typical and browser-generated UUIDs
 
-- Install dependencies:
-  npm install
+---
 
-- Start the development server:
-  npm start
-Open your browser and navigate to http://localhost:3000 to see the application in action.
+## 📂 Project Architecture & Guide
 
-# Glances of Our Project
-![image](https://github.com/anupkr11/ApnaPlatform/assets/99500785/ceb773aa-09ba-463d-aecf-941d19d4242c)
-![image](https://github.com/anupkr11/ApnaPlatform/assets/99500785/01db2724-c377-4a66-89b7-5f5befcab355)
-![image](https://github.com/anupkr11/ApnaPlatform/assets/99500785/8ab3bb83-c1f1-4b9e-a145-1fdbf61aa494)
-![image](https://github.com/anupkr11/ApnaPlatform/assets/99500785/0de788ce-bf5d-47e6-907c-9847c378e266)
+For a detailed technical analysis of the codebase, data flow diagrams, security considerations, and interview presentation scripts, check out [`INTERVIEW_GUIDE.md`](./INTERVIEW_GUIDE.md).
 
+---
 
+## 🚀 Getting Started
 
-# Contributing
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are greatly appreciated.
+### Prerequisites
 
-# Fork the Project
-- Create your Feature Branch (git checkout -b feature/AmazingFeature)
-- Commit your Changes (git commit -m 'Add some AmazingFeature')
-- Push to the Branch (git push origin feature/AmazingFeature)
-- Open a Pull Request
+- Node.js 22 or newer and npm.
+- A Firebase project with Email/Password authentication enabled and a Realtime Database, or the Firebase emulators for local testing.
+- A ZEGOCLOUD project to run video calls.
 
-# Contact
-- Anup Kumar - anup94622@gmail.com
-- Sanskriti Gupta - gupta.sanskriti08@gmail.com
+### Run locally
 
-# Project Link: https://github.com/your-username/apna-platform
+1. Run `npm ci` in the project directory.
+2. Copy [`.env.example`](./.env.example) to `.env.local`. Fill in the Firebase web app values, the database URL, and `ZEGO_APP_ID` and `ZEGO_SERVER_SECRET` from the ZEGOCLOUD console. The ZEGOCLOUD secret is read by the Node server.
+3. Apply [`database.rules.json`](./database.rules.json) to your Realtime Database using the Firebase Console or `firebase deploy --only database --project <project-id>`. Merge the rules with any other paths your database uses before deploying to a shared project.
+4. Run `npm start` for the web app and `npm run start:video` in another terminal for the video token service. Open [localhost:3000](http://localhost:3000).
 
-# Thank you for checking out Apna Platform! We hope this platform helps you and many others in their interview preparation journey. Happy learning and sharing!
+The previous browser code exposed its ZEGOCLOUD secret. Rotate that credential in the ZEGOCLOUD console before reusing the original project. Enable the room privilege checks in ZEGOCLOUD when using room-scoped tokens. Production calls require HTTPS and a token service reachable at `/api/room-token` or the configured `REACT_APP_ZEGO_TOKEN_URL`. Configure `APNA_WEB_ORIGINS` with the deployed web app origin and route browser URLs such as `/room/<code>` to `index.html`.
 
+Sign up, select an engineering stream, and create a room. Listed rooms appear in the signed-in directory. Unlisted rooms can be opened by signed-in users with the invite link or room code. The directory counts users who have joined the video call.
 
+### Test with local Firebase
 
+Start the emulators in a separate terminal. Use Java 17 or newer with the pinned emulator CLI.
 
+```bash
+npx --yes firebase-tools@14.12.0 emulators:start --only auth,database --project demo-apnaplatform
+```
 
+Set these values in `.env.local` before starting the web app. Restart it after editing the file.
 
+```dotenv
+REACT_APP_USE_FIREBASE_EMULATORS=true
+REACT_APP_PROJECT_ID=demo-apnaplatform
+REACT_APP_DATABASE_URL=https://demo-apnaplatform-default-rtdb.firebaseio.com
+REACT_APP_AUTH_DOMAIN=demo-apnaplatform.firebaseapp.com
+REACT_APP_API_KEY=demo-key
+REACT_APP_APP_ID=1:123456789:web:demo
+```
+
+With the emulators running, start the web app with `npm start`. Open the same room in two browser profiles on this computer, choose **Open video call** and then **Join video call**. Allow camera and microphone access when prompted. The development server handles signaling and the browsers exchange audio and video directly. To use ZEGOCLOUD in development, set `REACT_APP_ZEGO_TOKEN_URL` to your running video token endpoint and restart the web app.
+
+```bash
+npm test -- --watchAll=false --runInBand
+npm run build
+```

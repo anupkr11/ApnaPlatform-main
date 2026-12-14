@@ -1,29 +1,48 @@
+import { useState } from 'react';
 import Container from 'react-bootstrap/Container';
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
-import { NavLink } from 'react-bootstrap';
-import './navbar.css'
+import { Link, NavLink, useNavigate, useOutletContext } from 'react-router-dom';
+import { signOut } from 'firebase/auth';
+import { auth } from '../../firebase';
+import './navbar.css';
 
-function navbar(props) {
-  const value = props.nav1;
-  const value2 = props.nav2;
-  const value3 = props.nav3;
-  
+export default function NavBar({ user: publicUser }) {
+  const protectedUser = useOutletContext();
+  const user = publicUser || protectedUser;
+  const navigate = useNavigate();
+  const [error, setError] = useState('');
+
+  async function handleLogout() {
+    setError('');
+    try {
+      await signOut(auth);
+      navigate('/', { replace: true });
+    } catch {
+      setError('Could not log out. Try again.');
+    }
+  }
+
   return (
-    <Navbar bg="primary" expand="lg">
+    <Navbar bg="primary" expand="lg" collapseOnSelect>
       <Container>
-        <Navbar.Brand href="/" >APNAPLATFORM</Navbar.Brand>
-        <Navbar.Toggle aria-controls="basic-navbar-nav" />
-        <Navbar.Collapse id="basic-navbar-nav">
+        <Navbar.Brand as={Link} to="/">APNAPLATFORM</Navbar.Brand>
+        <Navbar.Toggle aria-controls="main-navbar" />
+        <Navbar.Collapse id="main-navbar">
           <Nav className="ms-auto">
-            <NavLink href="/home" className={({ isActive }) => isActive ? "active" : ""}>{value3}</NavLink>
-            <NavLink href={value}>{props.nav1}</NavLink>
-            <NavLink href={value2}>{props.nav2}</NavLink>
+            {user ? <>
+              <Nav.Link as={NavLink} to="/home">About</Nav.Link>
+              <Nav.Link as={NavLink} to="/joinroom">Join room</Nav.Link>
+              <Nav.Link as={NavLink} to="/createroom">Create room</Nav.Link>
+              <Nav.Link as="button" type="button" onClick={handleLogout}>Logout</Nav.Link>
+            </> : <>
+              <Nav.Link as={NavLink} to="/signup">Sign up</Nav.Link>
+              <Nav.Link as={NavLink} to="/login">Login</Nav.Link>
+            </>}
           </Nav>
+          {error && <p role="alert" className="mb-0">{error}</p>}
         </Navbar.Collapse>
       </Container>
     </Navbar>
   );
 }
-
-export default navbar;

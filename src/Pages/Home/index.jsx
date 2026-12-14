@@ -1,205 +1,97 @@
-import React from 'react'
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button } from 'react-bootstrap';
-import NavBar from '../../Components/NavBar/navbar'
-import { Sidebar } from "react-custom-sidebar";
-import Typical from 'react-typical';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { Link } from 'react-router-dom';
-import firedb from "../../firebase";
-import web from './image/imag1.webp'
-import './about.css'
-import { useParams } from "react-router-dom";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import NavBar from '../../Components/NavBar/navbar';
+import { countParticipants, ROOM_CAPACITY, subscribeToRooms } from '../../rooms';
+import { streams } from '../../streams';
+import web from './image/imag1.webp';
+import './about.css';
 
+export default function HomePage() {
+  const [rooms, setRooms] = useState(null);
+  const [error, setError] = useState('');
+  const [stream, setStream] = useState('');
+  const navigate = useNavigate();
 
-const Homepage = () => {
-    // const [roomCode, setRoomCode] = useState("");
-    // const [data, setData] = useState({})
-    // const navigate = useNavigate();
-    // const handleFormSubmit = (e) => {
-    //     e.preventDefault();
-    //     navigate(`/room/:${roomCode}`);
-    // }
-    /*           */
-    const [state, setState] = useState({ name: "" });
-    const [data, setData] = useState({});
-    const { id } = useParams();
-    const _id = id?.split(":")[1];
-    const [updatedData, setUpdatedData] = useState({});
-    const [roomId, setRoomId] = useState("");
-    const [roomCodes, setRoomCodes] = useState([]);
-    /* */
-    useEffect(() => {
-        firedb.child("rooms").on("value", (snapshot) => {
-            if (snapshot.val != null) {
-                setData({ ...snapshot.val() })
-            }
-            else {
-                setData({})
-            }
-        })
-        return () => {
-            setData({})
-        }
-    }, [])
+  useEffect(() => subscribeToRooms(setRooms, () => {
+    setError('Could not load the room directory. Refresh to try again.');
+  }), []);
 
-    /* */
+  function joinByCode(event) {
+    event.preventDefault();
+    const code = new FormData(event.currentTarget).get('roomCode').trim();
+    if (code) navigate('/room/' + encodeURIComponent(code));
+  }
 
-    useEffect(() => {
-        firedb.child("rooms").on("value", (snapshot) => {
-            if (snapshot.val() !== null) {
-                const data = snapshot.val();
+  const visibleRooms = rooms?.filter((room) => !stream || room.stream === stream);
 
-                for (const key in data) {
-                    if (_id == key) {
-                        console.log();
-                        setRoomId(data[key].roomCode);
-                    }
-                }
-                Object.values(data).forEach((item) => {
-                    setRoomCodes((prevState) => [...prevState, item]);
-                });
-
-                // setRoomCodes(codes);
-                setData({ ...data });
-            } else {
-                setData({});
-                setRoomCodes([]);
-            }
-        });
-
-        return () => {
-            setData({});
-            setRoomCodes([]);
-        };
-    }, [_id]);
-
-    console.log(roomId);
-
-    const { name, roomCode } = state;
-
-    const handleInputChange = (e) => {
-        const temp = { ...state };
-        temp[e.target.id] = e.target.value;
-        setState(temp);
-    };
-    useEffect(() => {
-        firedb.child("rooms").on("value", (snapshot) => {
-            if (snapshot.val != null) {
-                setData({ ...snapshot.val() });
-                console.log(snapshot.val());
-            } else {
-                setData({});
-            }
-        });
-        return () => {
-            setData({});
-        };
-    }, [_id]);
-    const history = useNavigate();
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        //updating data
-        //update _data to firebase
-        let flag = true;
-        if (!name) {
-            console.log("fgf");
-            toast.error("please provide your details");
-        } else {
-            let _data = [];
-            const data_ = Object.values(data);
-            data_.forEach((item) => {
-                if (item.roomCode == roomId) {
-                    console.log(item.members?.length >= 4);
-                    if (item.members?.length >= 4) {
-                        flag = false;
-                        return toast.error("ALready 4 people");
-                    } else {
-                        item.members = item.members
-                            ? [...item.members, { name: state.name }]
-                            : [{ name: state.name }];
-                        _data = item;
-                        setUpdatedData(item);
-                    }
-                }
-            });
-            console.log(flag);
-            if (flag) {
-                firedb.child(`rooms/${_id}`).set(_data, (err) => {
-                    if (err) {
-                        toast.error(err);
-                    } else {
-                        toast.success("updated sucessfully");
-                    }
-                });
-                console.log(state);
-                console.log(Object.values(data));
-
-                setTimeout(() => history("/"), 500);
-            }
-        }
-    };
-    return (
-        <div className='home-page' id="JoinRoom">
-            <NavBar nav1="joinroom" nav2="createroom" nav3="About" />
-            <section id="header" className="d-flex align-items-center">
-                <div className="container-fluid nav_bg">
-                    <div className='row'>
-                        <div className='col-10 mx-auto'>
-                            <div className="row">
-
-                                <div className='col-md-6 pt-5 pt-lg-0 order-2 order-lg-1 d-flex justify-content center flex-column'>
-                                    <h1 className='mt-5 tagline'>Interview Preparation with <strong className="brand-name">Apna Platform</strong></h1>
-                                    <h5 className='my-3'>This will help you to interact with people and overcome your fear of public speaking</h5>
-                                </div>
-                                <div className="col-lg-6 order-1 order-lg-2 header-img my-5">
-                                    <img src={web} className="img-fluid animated" alt="homeimg" />
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+  return (
+    <div className="home-page">
+      <NavBar />
+      <main className="container my-5">
+        <section className="row align-items-center">
+          <div className="col-lg-6 text-start">
+            <h1 className="brand-name">Join an interview room</h1>
+            <p>Practice with peers or enter a room code someone shared with you.</p>
+            <form onSubmit={joinByCode}>
+              <label htmlFor="join-room-code" className="form-label">Room code</label>
+              <div className="input-group">
+                <input id="join-room-code" name="roomCode" className="form-control" maxLength={65} required />
+                <button type="submit" className="btn btn-primary">Join by code</button>
+              </div>
+            </form>
+          </div>
+          <div className="col-lg-6 header-img mt-4">
+            <img src={web} className="img-fluid animated" alt="" />
+          </div>
+        </section>
+        <section className="mt-5">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <h2 className="mb-0">Room directory</h2>
             <div>
-                <h1 className='my-5' style={{ color: '#3498db' }}>Let's Get Started</h1>
+              <label className="visually-hidden" htmlFor="stream-filter">Filter by stream</label>
+              <select id="stream-filter" className="form-select" value={stream} onChange={(event) => setStream(event.target.value)}>
+                <option value="">All streams</option>
+                {streams.map((item) => <option key={item}>{item}</option>)}
+              </select>
             </div>
-            <div>
-                <table className='table container table-striped table-hover table-light'>
-                    <thead className='thead-dark'>
-                        <tr>
-                            <th scope="col">No.</th>
-                            <th scope="col">Name</th>
-                            <th scope="col">RoomCode</th>
-                            <th scope="col">Available seats</th>
-                            <th scope="col">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {Object.keys(data).map((id, index) => {
-                            return (
-                                <tr key={id}>
-                                    <td>{index + 1}</td>
-                                    <td>{data[id].name}</td>
-                                    <td>{data[id].roomCode}</td>
-                                    <td>{data[id].members?.length >= 0 ? 4 - data[id].members?.length : 4}</td>
-                                    <td>
-                                        <Link to={`/room/${id.substring(1)}`}>
-                                            <Button type="submit" className="btn btn-outline-dark" onSubmit={handleSubmit}>Join the room {_id}</Button>
-                                        </Link>
-                                    </td>
-                                </tr>
-                            )
-                        })}
-                    </tbody>
-                </table>
+          </div>
+          {error ? <p role="alert" className="text-danger">{error}</p> : !visibleRooms ? (
+            <p role="status">Loading rooms…</p>
+          ) : visibleRooms.length === 0 ? (
+            <p>No rooms found. <Link to="/createroom">Create a room</Link></p>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-striped table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col">Room</th>
+                    <th scope="col">Stream</th>
+                    <th scope="col">Room code</th>
+                    <th scope="col">Available seats</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleRooms.map((room) => {
+                    const seats = Math.max(0, ROOM_CAPACITY - countParticipants(room));
+                    return (
+                      <tr key={room.key}>
+                        <td>{room.name}</td>
+                        <td>{room.stream || 'Any stream'}</td>
+                        <td><code>{room.roomCode}</code></td>
+                        <td>{seats} / {ROOM_CAPACITY}</td>
+                        <td>{seats ? (
+                          <Link className="btn btn-outline-primary" to={'/room/' + encodeURIComponent(room.key)}>Join room</Link>
+                        ) : <span>Full</span>}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-
-        </div>
-    )
+          )}
+        </section>
+      </main>
+    </div>
+  );
 }
-
-export default Homepage

@@ -5,6 +5,7 @@ import Col from 'react-bootstrap/Col';
 import Row from 'react-bootstrap/Row';
 import Toast from 'react-bootstrap/Toast';
 import { Link } from 'react-router-dom'
+import interviewImage from '../Advantage/images/joinRoom.png'
 
 const Cards = () => {
     const [showA, setShowA] = useState(true);
@@ -13,17 +14,12 @@ const Cards = () => {
     };
     return (
         <>
-            <div class="container-fluid">
+            <div className="container-fluid">
                 <Row>
                     <Col md={6} className="mb-2">
-                        <Link to="/joinRoom"><a href="" className='btn-get-started mb-2' role="button" aria-disabled="true" onClick={toggleShowA}> Are you new <strong>user</strong> ?</a></Link>
+                        <Link to="/joinroom" className="btn-get-started mb-2">Start your first interview</Link>
                         <Toast show={showA} onClose={toggleShowA}>
                             <Toast.Header>
-                                <img
-                                    src="holder.js/20x20?text=%20"
-                                    className="rounded me-2"
-                                    alt=""
-                                />
                                 <strong className="me-auto">ApnaPlatform</strong>
                                 <small>just now</small>
                             </Toast.Header>
@@ -32,14 +28,14 @@ const Cards = () => {
                     </Col>
                 </Row>
                 <h1 className='my-5' style={{color:'#3498db'}}> Blogs </h1>
-                <div class="row">
+                <div className="row">
                     <div className="container-fluid nav_bg">
                         <div className='row mx-auto'>
                             <div className='col-10 mx-auto'>
                                 <div className="row">
                                     <div className='col-md-4 pt-5 pt-lg-0 order-2 order-lg-1 d-flex justify-content center flex-column my-5'>
-                                        <Card style={{ width: '18rem' }} class="mx-auto">
-                                            <Card.Img variant="top" src="https://www.youremploymentmatters.com/wp-content/uploads/2016/10/job-interview.jpg" />
+                                        <Card style={{ width: '18rem', maxWidth: '100%' }} className="mx-auto">
+                                            <Card.Img variant="top" src="https://www.youremploymentmatters.com/wp-content/uploads/2016/10/job-interview.jpg" alt="" onError={(event) => { event.currentTarget.src = interviewImage; }} />
                                             <Card.Body>
                                                 <Card.Title style={{color:'#3498db'}}>Mastering Interview Skills</Card.Title>
                                                 <Card.Text>
@@ -52,8 +48,8 @@ const Cards = () => {
                                         </Card>
                                     </div>
                                     <div className="col-lg-4 order-1 order-lg-2 header-img my-5">
-                                        <Card style={{ width: '18rem' }} class="col-lg-4 mx-auto">
-                                            <Card.Img variant="top" src="https://opportunitydesk.org/wp-content/uploads/2019/12/Step-by-Step-Guide-To-Pass-a-Job-Interview-Successfully.jpg" />
+                                        <Card style={{ width: '18rem', maxWidth: '100%' }} className="col-lg-4 mx-auto">
+                                            <Card.Img variant="top" src="https://opportunitydesk.org/wp-content/uploads/2019/12/Step-by-Step-Guide-To-Pass-a-Job-Interview-Successfully.jpg" alt="" onError={(event) => { event.currentTarget.src = interviewImage; }} />
                                             <Card.Body>
                                                 <Card.Title style={{color:'#3498db'}}>Types of Interviews</Card.Title>
                                                 <Card.Text>
@@ -66,8 +62,8 @@ const Cards = () => {
                                         </Card>
                                     </div>
                                     <div className="col-lg-4 order-1 order-lg-2 header-img my-5">
-                                        <Card style={{ width: '18rem' }} class="mx-auto">
-                                            <Card.Img variant="top" src="https://tesatalent.com/wp-content/uploads/2020/08/Interview-panel-scaled.jpg" />
+                                        <Card style={{ width: '18rem', maxWidth: '100%' }} className="mx-auto">
+                                            <Card.Img variant="top" src="https://tesatalent.com/wp-content/uploads/2020/08/Interview-panel-scaled.jpg" alt="" onError={(event) => { event.currentTarget.src = interviewImage; }} />
                                             <Card.Body>
                                                 <Card.Title style={{color:'#3498db'}}>Resume Writing</Card.Title>
                                                 <Card.Text>
@@ -83,8 +79,8 @@ const Cards = () => {
 
                                 <div className="row">
                                     <div className='col-md-4 pt-5 pt-lg-0 order-2 order-lg-1 d-flex justify-content center flex-column my-5'>
-                                        <Card style={{ width: '18rem' }} class="mx-auto">
-                                            <Card.Img variant="top" src="https://itpreneurpune.com/wp-content/uploads/2022/03/How-to-Prepare-for-Technical-Interview-7-1200x675.png" />
+                                        <Card style={{ width: '18rem', maxWidth: '100%' }} className="mx-auto">
+                                            <Card.Img variant="top" src="https://itpreneurpune.com/wp-content/uploads/2022/03/How-to-Prepare-for-Technical-Interview-7-1200x675.png" alt="" onError={(event) => { event.currentTarget.src = interviewImage; }} />
                                             <Card.Body>
                                                 <Card.Title style={{color:'#3498db'}}>Preparing for Technical Interviews</Card.Title>
                                                 <Card.Text>
@@ -97,8 +93,8 @@ const Cards = () => {
                                         </Card>
                                     </div>
                                     <div className="col-lg-4 order-1 order-lg-2 header-img my-5 ">
-                                        <Card style={{ width: '18rem' }} class="col-lg-4 mx-auto">
-                                            <Card.Img variant="top" src="https://www.applicantstack.com/wp-content/uploads/2019/05/swipeclock-ats-structured-interviews.jpg" />
+                                        <Card style={{ width: '18rem', maxWidth: '100%' }} className="col-lg-4 mx-auto">
+                                            <Card.Img variant="top" src="https://www.applicantstack.com/wp-content/uploads/2019/05/swipeclock-ats-structured-interviews.jpg" alt="" onError={(event) => { event.currentTarget.src = interviewImage; }} />
                                             <Card.Body>
                                                 <Card.Title style={{color:'#3498db'}}>Handling Behavioral Questions</Card.Title>
                                                 <Card.Text>
@@ -111,8 +107,8 @@ const Cards = () => {
                                         </Card>
                                     </div>
                                     <div className="col-lg-4 order-1 order-lg-2 header-img my-5 ">
-                                        <Card style={{ width: '18rem' }} class="col-lg-4 mx-auto">
-                                            <Card.Img variant="top" src="https://www.globalbankingandfinance.com/wp-content/uploads/2017/03/IMG_0312-733.jpg" />
+                                        <Card style={{ width: '18rem', maxWidth: '100%' }} className="col-lg-4 mx-auto">
+                                            <Card.Img variant="top" src="https://www.globalbankingandfinance.com/wp-content/uploads/2017/03/IMG_0312-733.jpg" alt="" onError={(event) => { event.currentTarget.src = interviewImage; }} />
                                             <Card.Body>
                                                 <Card.Title style={{color:'#3498db'}}>Follow-Up and Post-Interview Etiquette</Card.Title>
                                                 <Card.Text>

@@ -1,79 +1,48 @@
-import React, { useState } from "react";
-import styles from "./Signin.css";
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import InputControl from '../InputControl/InputControl';
-import { Link, useNavigate } from "react-router-dom";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../../firebase";
+import { auth } from '../../firebase';
+import './Signin.css';
 
-
-function Signin() {
+export default function Signin() {
   const navigate = useNavigate();
-  const [values, setValues] = useState({
-    email: "",
-    pass: "",
-  });
-  const [errorMsg, setErrorMsg] = useState("");
-  const [submitButtonDisabled, setSubmitButtonDisabled] = useState(false);
+  const { state } = useLocation();
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
-  const handleSubmission = () => {
-    if (!values.email || !values.pass) {
-      setErrorMsg("Fill all fields");
-      return;
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (pending) return;
+    const fields = new FormData(event.currentTarget);
+
+    setError('');
+    setPending(true);
+    try {
+      await signInWithEmailAndPassword(auth, fields.get('email').trim(), fields.get('password'));
+      navigate(state?.from || '/home', { replace: true });
+    } catch (error) {
+      setError(error.code === 'auth/network-request-failed'
+        ? 'Could not reach the login service. Check your connection and try again.'
+        : 'Login failed. Check your email and password and try again.');
+    } finally {
+      setPending(false);
     }
-    setErrorMsg("");
-
-    setSubmitButtonDisabled(true);
-    signInWithEmailAndPassword(auth, values.email, values.pass)
-      //THIS ASYNC WILL NAVIGATE TO HOMEPAGE AFTER LOG IN
-      .then(async (res) => {
-        setSubmitButtonDisabled(false);
-
-        navigate("/home");
-      })
-      .catch((err) => {
-        setSubmitButtonDisabled(false);
-        setErrorMsg(err.message);
-      });
-  };
-
-
+  }
 
   return (
-    <div >
-      <div style={{marginTop:'10%'}}>
-        <h1 style={{ color: '#3498db' }} >Login</h1>
-
-        <InputControl
-          label="Email"
-          onChange={(event) =>
-            setValues((prev) => ({ ...prev, email: event.target.value }))
-          }
-          placeholder="Enter email address"
-        />
-        <InputControl
-          label="Password"
-          onChange={(event) =>
-            setValues((prev) => ({ ...prev, pass: event.target.value }))
-          }
-          placeholder="Enter Password"
-        />
-
-        <div>
-          <b style={{ color: 'red', fontSize: '10px', marginRight: '3px', fontWeight: '500' }} >{errorMsg}</b>
-          <button disabled={submitButtonDisabled} onClick={handleSubmission} className="btn btn-primary">
-            Login
-          </button>
-          <p>
-            Already have an account?{" "}
-            <span>
-              <Link to="/signup">Sign up</Link>
-            </span>
-          </p>
-        </div>
-      </div>
-    </div>
+    <main className="container my-5">
+      <h1 style={{ color: '#3498db' }}>Login</h1>
+      <form onSubmit={handleSubmit} className="mx-auto" style={{ maxWidth: 500 }}>
+        <InputControl id="login-email" name="email" label="Email" type="email" autoComplete="email" required />
+        <InputControl id="login-password" name="password" label="Password" type="password" autoComplete="current-password" required />
+        {error && <p className="text-danger" role="alert">{error}</p>}
+        <button type="submit" disabled={pending} className="btn btn-primary">
+          {pending ? 'Logging in…' : 'Login'}
+        </button>
+      </form>
+      <p className="mt-3">New to ApnaPlatform? <Link to="/signup" state={state}>Sign up</Link></p>
+      <Link to="/">Back to ApnaPlatform</Link>
+    </main>
   );
 }
-
-
-export default Signin

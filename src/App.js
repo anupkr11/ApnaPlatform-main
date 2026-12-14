@@ -1,65 +1,50 @@
+import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
-import '../node_modules/bootstrap/dist/css/bootstrap.min.css'
-import '../node_modules/bootstrap/dist/js/bootstrap.bundle.js'
-import {useState, useEffect} from 'react'
-import { Routes, Route } from 'react-router-dom';
-import { auth } from "./firebase";
+import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { useAuthState } from 'react-firebase-hooks/auth';
+import { auth } from './firebase';
 import RoomPage from './Pages/Room';
 import About from './Pages/About/home';
-import HomePage from './Pages/Home/index'
-import CreateRoom from './Pages/CreateRoom/CreateRoom'
-import Firstpage from './Pages/FirstPage/FirstPage'
-import SignIn from './Components/SignIn/Signin'
-import SignUp from './Components/SignUp/SignUp'
-import advantage from './Components/Advantage/advantage.jsx';
+import HomePage from './Pages/Home';
+import CreateRoom from './Pages/CreateRoom/CreateRoom';
+import FirstPage from './Pages/FirstPage/FirstPage';
+import SignIn from './Components/SignIn/Signin';
+import SignUp from './Components/SignUp/SignUp';
+import Advantage from './Components/Advantage/advantage';
 
-function App() {
-  const [userName, setUserName] = useState("");
-  const uuid = () => {
-    // const [roomId, setroomId] = useState({roomCode})
-    const S4 = () => {
-      return (((1 + Math.random()) * 0x10000) | 0).toString(16).substring(1);
-    };
-    return (
-      S4() +
-      S4() +
-      "-" +
-      S4() +
-      "-" +
-      S4() +
-      "-" +
-      S4() +
-      "-" +
-      S4() +
-      S4() +
-      S4()
-    );
-  };
+function RequireAuth({ user, loading, error }) {
+  const { pathname, search, hash } = useLocation();
 
-  useEffect(() => {
-    auth.onAuthStateChanged((user) => {
-      if (user) {
-        setUserName(user.displayName);
-      } else setUserName("");
-    });
-  }, []);
+  if (loading) return <p role="status" className="my-5">Checking your session…</p>;
+  if (error) return <p role="alert" className="my-5">Could not check your session. Refresh to try again.</p>;
+  if (!user) return <Navigate to="/login" state={{ from: pathname + search + hash }} replace />;
+
+  return <Outlet context={user} />;
+}
+
+export default function App() {
+  const [user, loading, error] = useAuthState(auth);
+
   return (
-    <div className='App'>
+    <div className="App">
       <Routes>
-        <Route path='/' element={<Firstpage />} />
-        <Route path='/advantage' element={<advantage />} />
-        <Route path='/joinroom' element={<HomePage />} />
-        {/* <Route path='/createroom' element={<CreateRoom />} /> */}
-        <Route path='/home' element={<About />}></Route>
-        <Route path='/login' element={<SignIn />}></Route>
-        <Route path='/signup' element={<SignUp />}></Route>
-        <Route path='/createRoom' element={<CreateRoom uuid = {uuid}/>} />
-        <Route path='/room/:roomId' element={<RoomPage />} />
-        
+        <Route path="/" element={<FirstPage user={user} />} />
+        <Route path="/advantage" element={<Advantage />} />
+        <Route path="/login" element={<SignIn />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route element={<RequireAuth user={user} loading={loading} error={error} />}>
+          <Route path="/home" element={<About />} />
+          <Route path="/joinroom" element={<HomePage />} />
+          <Route path="/createroom" element={<CreateRoom />} />
+          <Route path="/room/:roomId" element={<RoomPage />} />
+        </Route>
+        <Route path="*" element={
+          <main className="container my-5">
+            <h1>Page not found</h1>
+            <Link to="/">Back to ApnaPlatform</Link>
+          </main>
+        } />
       </Routes>
-
     </div>
   );
 }
-
-export default App;
