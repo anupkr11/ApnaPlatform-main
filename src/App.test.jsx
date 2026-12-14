@@ -130,7 +130,7 @@ test('login returns to the shared room and logout clears the session', async () 
   expect(findRoom).toHaveBeenCalledWith('room-code');
 
   fireEvent.click(screen.getByRole('button', { name: 'Logout' }));
-  await waitFor(() => expect(screen.getByRole('link', { name: 'Sign up' })).toBeInTheDocument());
+  expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument();
 });
 
 test('the directory reacts to capacity changes and supports joining by code', async () => {

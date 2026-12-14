@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Container from 'react-bootstrap/Container';
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
-import { Link, NavLink, useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, NavLink, useOutletContext } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
 import { auth } from '../../firebase';
 import './navbar.css';
@@ -10,14 +10,13 @@ import './navbar.css';
 export default function NavBar({ user: publicUser }) {
   const protectedUser = useOutletContext();
   const user = publicUser || protectedUser;
-  const navigate = useNavigate();
+
   const [error, setError] = useState('');
 
   async function handleLogout() {
     setError('');
     try {
       await signOut(auth);
-      navigate('/', { replace: true });
     } catch {
       setError('Could not log out. Try again.');
     }

@@ -53,6 +53,7 @@ export default defineConfig(({ command, mode }) => {
       environment: 'jsdom',
       globals: true,
       setupFiles: './src/setupTests.js',
+      env: { REACT_APP_USE_FIREBASE_EMULATORS: 'false', REACT_APP_ZEGO_TOKEN_URL: '' },
     },
   };
 });
