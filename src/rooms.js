@@ -24,9 +24,18 @@ export function subscribeToRooms(onRooms, onError) {
   }, onError);
 }
 
-export function createRoom({ roomCode, name, stream, ownerUid, unlisted }) {
+export async function createRoom({ roomCode, name, stream, ownerUid, unlisted }) {
   const collection = unlisted ? 'privateRooms' : 'rooms';
-  return set(ref(database, collection + '/' + roomCode), { roomCode, name, stream, ownerUid });
+  const location = ref(database, collection + '/' + roomCode);
+  const details = { roomCode, name, stream, ownerUid };
+
+  try {
+    await set(location, details);
+  } catch (error) {
+    // The previous write may have reached Firebase before the connection dropped.
+    const existing = await get(location).then((snapshot) => snapshot.val()).catch(() => null);
+    if (!Object.entries(details).every(([key, value]) => existing?.[key] === value)) throw error;
+  }
 }
 
 export async function findRoom(identifier) {
@@ -57,24 +66,53 @@ export async function findRoom(identifier) {
 
 export function trackParticipant(room, uid, onError) {
   const participants = ref(database, room.collection + '/' + room.key + '/participants');
-  const participant = child(participants, uid + ':' + push(participants).key);
-  const disconnect = onDisconnect(participant);
+  const session = uid + ':' + push(participants).key;
+  const seats = Array.from({ length: ROOM_CAPACITY }, (_, index) => 'seat-' + (index + 1));
+  const attempts = new Map();
   let active = true;
+  let pending = Promise.resolve();
 
-  const unsubscribe = onValue(ref(database, '.info/connected'), async (snapshot) => {
-    if (!snapshot.val()) return;
-    try {
-      await disconnect.remove();
-      if (active) await set(participant, uid);
-    } catch (error) {
-      if (active) onError(error);
+  async function claimSeat() {
+    if (!active) return;
+    const occupied = (await get(participants)).val() || {};
+    const existing = seats.find((seat) => occupied[seat]?.[session] === uid);
+    const candidates = existing ? [existing, ...seats.filter((seat) => seat !== existing)] : seats;
+    for (const seat of candidates) {
+      if (!active) return;
+      if (occupied[seat] && !occupied[seat][session]) continue;
+
+      const location = child(participants, seat + '/' + session);
+      const disconnect = onDisconnect(location);
+      attempts.set(seat, { location, disconnect });
+      try {
+        await disconnect.remove();
+        if (!active) {
+          await disconnect.cancel();
+          return;
+        }
+        await set(location, uid);
+        return;
+      } catch (error) {
+        await disconnect.cancel().catch(() => {});
+        if (error.code !== 'PERMISSION_DENIED') throw error;
+      }
     }
+    if (active) onError(new Error('No seat is available in this room.'));
+  }
+
+  const unsubscribe = onValue(ref(database, '.info/connected'), (snapshot) => {
+    if (!snapshot.val()) return;
+    pending = pending.then(claimSeat).catch((error) => {
+      if (active) onError(error);
+    });
   }, onError);
 
   return () => {
     active = false;
     unsubscribe();
-    // Keep the server-side disconnect operation as a fallback until removal succeeds.
-    remove(participant).then(() => disconnect.cancel()).catch(() => {});
+    // Keep the server-side disconnect operation until Firebase confirms removal.
+    for (const { location, disconnect } of attempts.values()) {
+      remove(location).then(() => disconnect.cancel()).catch(() => {});
+    }
   };
 }

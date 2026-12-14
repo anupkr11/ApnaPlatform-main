@@ -21,9 +21,12 @@
           ".validate": "newData.isString() && newData.val() === auth.uid"
         },
         "participants": {
-          "$session": {
-            ".write": "auth != null && $session.beginsWith(auth.uid + ':') && root.child('rooms').child($room).child('roomCode').exists() && (!data.exists() || data.val() === auth.uid) && (!newData.exists() || newData.val() === auth.uid)",
-            ".validate": "newData.isString()"
+          "$seat": {
+            ".write": "auth != null && $seat.beginsWith(auth.uid + ':') && data.val() === auth.uid && !newData.exists()",
+            "$session": {
+              ".write": "auth != null && $seat.matches(/^seat-[1-4]$/) && $session.beginsWith(auth.uid + ':') && root.child('rooms').child($room).child('roomCode').exists() && ((!newData.exists() && (!data.exists() || data.val() === auth.uid)) || (newData.val() === auth.uid && (data.val() === auth.uid || !data.parent().exists())))",
+              ".validate": "newData.isString()"
+            }
           }
         },
         "$other": {
@@ -49,9 +52,12 @@
           ".validate": "newData.isString() && newData.val() === auth.uid"
         },
         "participants": {
-          "$session": {
-            ".write": "auth != null && $session.beginsWith(auth.uid + ':') && root.child('privateRooms').child($room).child('roomCode').exists() && (!data.exists() || data.val() === auth.uid) && (!newData.exists() || newData.val() === auth.uid)",
-            ".validate": "newData.isString()"
+          "$seat": {
+            ".write": "auth != null && $seat.beginsWith(auth.uid + ':') && data.val() === auth.uid && !newData.exists()",
+            "$session": {
+              ".write": "auth != null && $seat.matches(/^seat-[1-4]$/) && $session.beginsWith(auth.uid + ':') && root.child('privateRooms').child($room).child('roomCode').exists() && ((!newData.exists() && (!data.exists() || data.val() === auth.uid)) || (newData.val() === auth.uid && (data.val() === auth.uid || !data.parent().exists())))",
+              ".validate": "newData.isString()"
+            }
           }
         },
         "$other": {
