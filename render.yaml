@@ -5,7 +5,7 @@ services:
     repo: https://github.com/anupkr11/ApnaPlatform-main
     branch: release-readiness
     plan: free
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:production
     healthCheckPath: /healthz
     envVars:
