@@ -2,6 +2,10 @@
 
 ApnaPlatform is a mock interview and group discussion app. Users sign up, create listed or unlisted rooms, and invite peers for live audio and video calls. The room directory shows seat availability as people join and leave.
 
+[Open the live app](https://apnaplatform.onrender.com).
+
+The demo runs on Render's free service, so its first request after inactivity can take longer while the server starts. The deployed service follows the `release-readiness` branch. Camera and microphone access require permission in your browser.
+
 ## Stack
 
 - React 18, React Router, Bootstrap, and Vite
