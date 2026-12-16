@@ -2,9 +2,28 @@
 
 ApnaPlatform is a mock interview and group discussion app. Users sign up, create listed or unlisted rooms, and invite peers for live audio and video calls. The room directory shows seat availability as people join and leave.
 
-[Open the live app](https://apnaplatform.onrender.com).
+[Live demo](https://apnaplatform.onrender.com) · [Source code](https://github.com/anupkr11/ApnaPlatform-main) · [Architecture and interview notes](./INTERVIEW_GUIDE.md)
 
-The demo runs on Render's free service, so its first request after inactivity can take longer while the server starts. The deployed service follows the `release-readiness` branch. Camera and microphone access require permission in your browser.
+The demo runs on Render's free service, so its first request after inactivity can take longer while the server starts. The deployed service follows the `main` branch. Camera and microphone access require permission in your browser.
+
+## Features
+
+- Email/password signup and login with protected routes and a return to the original invite after signing in.
+- Listed rooms with stream filters, plus unlisted rooms shared through an invite link or room code.
+- Audio and video calls for up to four participants, with microphone and camera controls.
+- Seat availability that updates as participants join, leave, or disconnect.
+- Server-side video tokens tied to a signed-in user and the requested room.
+- Local development with Firebase emulators and browser WebRTC.
+
+## Try the app
+
+1. Open the live demo, sign up, and select your engineering stream.
+2. Create a room. Choose an unlisted room if you want to share it through a link rather than the directory.
+3. Copy the invite link and send it to another participant. They need to sign in before joining.
+4. Select **Open video call**, enter the call, and allow camera and microphone access to share audio and video.
+5. Leave the call when finished. The occupied seat is released automatically.
+
+An unlisted room is accessible to signed-in users who have its link; it does not have a separate password or guest approval step.
 
 ## Stack
 
@@ -18,7 +37,17 @@ The demo runs on Render's free service, so its first request after inactivity ca
 Use Node.js 24.12 or newer and Java 17 or newer for the pinned Firebase CLI.
 
 1. Run `npm ci`.
-2. Create `.env.local` with `REACT_APP_USE_FIREBASE_EMULATORS=true`.
+2. Create `.env.development.local` with the following demo configuration. Keep production credentials in `.env.local` or the hosting environment.
+
+   ```dotenv
+   REACT_APP_API_KEY=demo-key
+   REACT_APP_AUTH_DOMAIN=demo-apnaplatform.firebaseapp.com
+   REACT_APP_DATABASE_URL=https://demo-apnaplatform-default-rtdb.firebaseio.com
+   REACT_APP_PROJECT_ID=demo-apnaplatform
+   REACT_APP_APP_ID=1:123456789:web:demo
+   REACT_APP_USE_FIREBASE_EMULATORS=true
+   REACT_APP_ZEGO_TOKEN_URL=
+   ```
 3. Start Firebase in one terminal.
 
    ```bash
@@ -30,6 +59,31 @@ Use Node.js 24.12 or newer and Java 17 or newer for the pinned Firebase CLI.
 Sign up, create a room, and open its invite in a second browser profile on the same computer. Select **Open video call** and **Join video call**, and allow camera and microphone access. Local accounts and rooms are stored in the emulators. To use a ZEGOCLOUD token endpoint during development, set `REACT_APP_ZEGO_TOKEN_URL` and restart the app.
 
 Run the app test suite with `npm test`.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Start the Vite development server on port 3000 |
+| `npm test` | Run the application tests once |
+| `npm run build` | Build the production frontend into `build/` |
+| `npm run start:video` | Start the video token API for development on port 3001 |
+| `npm run start:production` | Serve the frontend and token API together |
+
+Production builds require all five Firebase web configuration values and `REACT_APP_USE_FIREBASE_EMULATORS=false`. If you use `.env.development.local` for the emulator demo, run the standalone token service with an environment configured for the Firebase project you want to use.
+
+## Project structure
+
+```text
+src/Components/         Authentication forms, navigation, and shared UI
+src/Pages/             Room creation, directory, and call screens
+src/rooms.js           Room lookup, subscriptions, and presence
+src/firebase.js        Firebase initialization and emulator connections
+server/video-token.cjs Session verification, video tokens, and production server
+server/local-video.cjs Local WebRTC signaling
+database.rules.json    Database access and seat ownership rules
+render.yaml            Render deployment configuration
+```
 
 ## Deploy on a Node.js host
 
@@ -43,6 +97,25 @@ Use a Node.js 24.12+ service with an HTTPS URL. The production process serves th
 
 The production build records its public Firebase API key and database URL for the token service, so the browser and server use the same Firebase project. ZEGOCLOUD's secret is read at server startup.
 
+On Render, [render.yaml](./render.yaml) defines the service settings. Add the ZEGOCLOUD values through the service's environment settings. The server accepts the origin supplied by `RENDER_EXTERNAL_URL`; use `APNA_WEB_ORIGINS` to configure a custom domain or another host. Keep `.env.local` and server secrets out of Git.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| First page load takes a while | Allow the free Render service time to start after inactivity |
+| Camera or microphone is unavailable | Check browser site permissions, device selection, and whether another app is using the device |
+| Video service is unavailable | Check `/healthz`, server logs, Firebase configuration, and ZEGOCLOUD server credentials |
+| Session expired | Sign in again and reopen the invite link |
+| Room is full | Wait for a participant to leave; each room has four seats |
+| Local emulator connection fails | Start Auth on port 9099 and Database on port 9000 with the demo project ID shown above |
+
+The hosted signup, room creation, token API, room connection, seat release, and logout flows have been checked. A two-user hosted camera and microphone transmission check remains part of the deployment checklist. The video provider's trial or usage limits also apply to the public demo.
+
 ## Resume and interview notes
 
 See the [interview guide](./INTERVIEW_GUIDE.md) for a resume bullet and a walkthrough of the architecture.
+
+## Project origin
+
+This project builds on [anupkr11/ApnaPlatform](https://github.com/anupkr11/ApnaPlatform). This repository adds the current authentication and room flows, presence rules, server-side video tokens, local call support, and production deployment setup.

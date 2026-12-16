@@ -8,7 +8,9 @@
 - Used Firebase Realtime Database rules and connection state to track up to four occupied seats per room and release seats when participants leave or disconnect.
 - Added a Node.js endpoint that verifies Firebase sessions and issues room-scoped ZEGOCLOUD tokens, plus a local WebRTC demo that runs with Firebase emulators.
 
-Link the GitHub repository. Add a public demo URL once two users can sign in and complete a hosted call on that URL.
+[Repository](https://github.com/anupkr11/ApnaPlatform-main) · [Live demo](https://apnaplatform.onrender.com)
+
+The project started from [anupkr11/ApnaPlatform](https://github.com/anupkr11/ApnaPlatform). When discussing your contribution, explain the authentication fixes, room flows, presence rules, token service, and deployment changes you understand. The hosted room connection has been checked; complete a two-user camera and microphone test before claiming end-to-end hosted media verification.
 
 ## Explain the flow
 
