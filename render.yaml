@@ -29,3 +29,33 @@ services:
         sync: false
       - key: ZEGO_SERVER_SECRET
         sync: false
+      - key: APNA_WEB_ORIGINS
+        value: https://apnaplatform.onrender.com,https://apnaplatform-app.onrender.com
+  - type: web
+    name: apnaplatform-app
+    runtime: static
+    repo: https://github.com/anupkr11/ApnaPlatform-main
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: build
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: REACT_APP_USE_FIREBASE_EMULATORS
+        value: "false"
+      - key: REACT_APP_ZEGO_TOKEN_URL
+        value: https://apnaplatform.onrender.com/api/room-token
+      - key: REACT_APP_API_KEY
+        sync: false
+      - key: REACT_APP_AUTH_DOMAIN
+        sync: false
+      - key: REACT_APP_DATABASE_URL
+        sync: false
+      - key: REACT_APP_PROJECT_ID
+        sync: false
+      - key: REACT_APP_APP_ID
+        sync: false
