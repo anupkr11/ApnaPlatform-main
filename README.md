@@ -1,10 +1,14 @@
 # ApnaPlatform
 
-ApnaPlatform is a mock interview and group discussion app. Users sign up, create listed or unlisted rooms, and invite peers for live audio and video calls. The room directory shows seat availability as people join and leave.
+### A place to practice interviews together.
 
-[Live demo](https://apnaplatform.onrender.com) · [Source code](https://github.com/anupkr11/ApnaPlatform-main) · [Architecture and interview notes](./INTERVIEW_GUIDE.md)
+ApnaPlatform brings peer mock interviews and group discussions into one workspace. Create a room, invite people from your engineering stream, and practice face to face with live audio and video. A shared room directory keeps seat availability up to date as participants come and go.
 
-The demo runs on Render's free service, so its first request after inactivity can take longer while the server starts. The deployed service follows the `main` branch. Camera and microphone access require permission in your browser.
+**[Open live demo →](https://apnaplatform-app.onrender.com)** · [Explore the code](https://github.com/anupkr11/ApnaPlatform-main) · [Technical walkthrough](./INTERVIEW_GUIDE.md)
+
+**React · Firebase · Node.js · WebRTC · ZEGOCLOUD**
+
+The frontend is served through a static CDN, so the app opens directly without a server startup page. Both deployments follow `main`.
 
 ## Features
 
@@ -31,6 +35,32 @@ An unlisted room is accessible to signed-in users who have its link; it does not
 - Firebase Authentication and Realtime Database
 - A Node.js service for scoped ZEGOCLOUD room tokens
 - Browser WebRTC for local development with the Firebase Emulator Suite
+
+## Engineering highlights
+
+| Challenge | Implementation |
+| --- | --- |
+| Return users to a shared invitation after login | Protected routes preserve the original room URL |
+| Keep the video provider secret out of the browser | A Node.js API verifies the Firebase session and issues a room-scoped token |
+| Handle simultaneous joins and dropped connections | Four database seats use ownership rules and Firebase `onDisconnect` cleanup |
+| Keep room browsing current | Realtime Database subscriptions update availability without refreshing the page |
+| Develop without production accounts | Firebase emulators and a local WebRTC signaling service support the core workflow |
+| Open the demo directly | A CDN serves the frontend independently of the video-token service |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[React app on CDN] --> B[Firebase Authentication]
+    A <--> C[Realtime Database: rooms and presence]
+    A -->|Firebase ID token and room ID| D[Node.js token API]
+    D -->|Verify session and room| B
+    D --> C
+    D -->|Scoped video token| A
+    A <--> E[ZEGOCLOUD audio and video]
+```
+
+The frontend handles navigation and call controls. Firebase stores accounts, room details, and occupied seats. The token API checks access before creating video credentials; its provider secret stays on the server.
 
 ## Local demo
 
@@ -97,13 +127,16 @@ Use a Node.js 24.12+ service with an HTTPS URL. The production process serves th
 
 The production build records its public Firebase API key and database URL for the token service, so the browser and server use the same Firebase project. ZEGOCLOUD's secret is read at server startup.
 
-On Render, [render.yaml](./render.yaml) defines the service settings. Add the ZEGOCLOUD values through the service's environment settings. The server accepts the origin supplied by `RENDER_EXTERNAL_URL`; use `APNA_WEB_ORIGINS` to configure a custom domain or another host. Keep `.env.local` and server secrets out of Git.
+On Render, [render.yaml](./render.yaml) defines the CDN frontend and Node.js backend. The static site builds with `REACT_APP_ZEGO_TOKEN_URL=https://apnaplatform.onrender.com/api/room-token`. The backend allows the frontend origin through `APNA_WEB_ORIGINS`. Add ZEGOCLOUD values only to the backend environment. Keep `.env.local` and server secrets out of Git.
+
+The public demo is [apnaplatform-app.onrender.com](https://apnaplatform-app.onrender.com); the original `apnaplatform.onrender.com` address remains the backend. The frontend, signup, and room directory do not wait for that server. The free backend can still take time to start when opening a video call after inactivity. For consistently fast video setup, use an always-on backend plan. Camera and microphone access require browser permission, and provider trial or usage limits apply.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| First page load takes a while | Allow the free Render service time to start after inactivity |
+| A Render startup page appears | Open the CDN demo at `https://apnaplatform-app.onrender.com` |
+| First video connection takes a while | The free video-token backend may be starting after inactivity |
 | Camera or microphone is unavailable | Check browser site permissions, device selection, and whether another app is using the device |
 | Video service is unavailable | Check `/healthz`, server logs, Firebase configuration, and ZEGOCLOUD server credentials |
 | Session expired | Sign in again and reopen the invite link |
