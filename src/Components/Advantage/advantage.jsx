@@ -57,7 +57,7 @@ const advantage = () => {
                                 BOOST CONFIDENCE
                             </h3>
                             <p className="ad-para my-5">
-                                Test drive your answers with experts to improve your skills & experience and boost confidence.
+                                Practice your answers with peers, exchange feedback, and build confidence before your next interview.
                             </p>
                             <h3 className="ad-head my-5">
                                 BEHAVIOURAL INTERVIEW QUESTIONS
@@ -71,7 +71,7 @@ const advantage = () => {
                     </div>
                 </div>
                 <div className='middle' >
-                    <h1 style={{ color: '#3498db' }}> How does it works ?</h1>
+                    <h1 style={{ color: '#3498db' }}>How it works</h1>
                     <div style={{ width: '80%', height: '950px' }} className='mx-auto timeline'>
                         <Chrono items={items} mode="VERTICAL_ALTERNATING" scrollable={{ scrollbar: true }} />
                     </div>

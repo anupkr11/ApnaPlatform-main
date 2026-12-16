@@ -17,10 +17,10 @@ function home() {
             <div className='col-10 mx-auto'>
               <div className="row">
                 <div className='col-md-6 pt-5 pt-lg-0 order-2 order-lg-1 d-flex justify-content center flex-column'>
-                  <h1 className='mt-5 tagline'>Interview Preparation with <strong className="brand-name">Apna Platform</strong></h1>
-                  <h5 className='my-3'>platforms where you can sharing your ideas with people of same domain and interact with them</h5>
+                  <h1 className='mt-5 tagline'>Practice together. Interview with confidence. <strong className="brand-name">ApnaPlatform</strong></h1>
+                  <h5 className='my-3'>Meet peers from your engineering stream for mock interviews and group discussions. Create a room, share an invite, and start a live conversation.</h5>
                   <div className="my-3">
-                    <Link to="/advantage" className="btn-get-started">Get Started</Link>
+                    <Link to="/joinroom" className="btn-get-started">Find a practice room</Link>
                   </div>
                 </div>
                 <div className="col-lg-6 order-1 order-lg-2 header-img my-5">

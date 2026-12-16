@@ -17,7 +17,7 @@ const Links = () => {
                 <div className='row mx-auto text-center footer pt-5'>
                     <div className='col-lg-3 mx-auto'>
                         <img src={img} className='footer-img' alt='ApnaPlatform' />
-                        <h4>Online face-to-face mock interviews with experts help you train & prepare for job interviews in a no pressure, stress-free environment simulating a real job interview. Stay ahead of the competition with expert mentoring & feedback!</h4>
+                        <h4>Practice mock interviews and group discussions with your peers. Take turns answering questions, share feedback, and build confidence through live conversations.</h4>
                         <ul style={{ textAlign: 'left', display: 'flex', flexDirection: 'row',marginTop:'10%' }}>
                             <li className='me-2'><i className="fa-brands fa-linkedin fa-2xl primary"></i> <a href='https://www.linkedin.com/in/sanskriti-gupta-151aab202/' style={{ textDecoration: 'none', color: '#003f68' }}>sanskriti</a></li>
                             <li className='me-2'><i className="fa-brands fa-linkedin fa-2xl primary"></i> <a href='https://www.linkedin.com/in/anup-kumar-06186b20b/' style={{ textDecoration: 'none', color: '#003f68' }}>anup</a></li>
