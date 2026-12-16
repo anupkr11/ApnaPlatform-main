@@ -3,7 +3,7 @@ services:
     name: apnaplatform
     runtime: node
     repo: https://github.com/anupkr11/ApnaPlatform-main
-    branch: release-readiness
+    branch: main
     plan: free
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:production
