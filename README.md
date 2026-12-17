@@ -8,7 +8,44 @@ ApnaPlatform brings peer mock interviews and group discussions into one workspac
 
 **React · Firebase · Node.js · WebRTC · ZEGOCLOUD**
 
+[![ApnaPlatform landing page with peer interview introduction and Get Started button](./docs/screenshots/landing.jpg)](https://apnaplatform-app.onrender.com)
+
 The frontend is served through a static CDN, so the app opens directly without a server startup page. Both deployments follow `main`.
+
+## A look inside
+
+From creating an account to sharing a practice room, the core workflow stays in the browser. These screenshots show the deployed app; the room setup uses a sample practice session.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="./docs/screenshots/signup.jpg"><img src="./docs/screenshots/signup.jpg" alt="Signup form with name, email, password, and engineering stream" width="100%"></a>
+      <br><strong>Choose your stream</strong><br>Create an account and select an engineering stream for your practice sessions.
+    </td>
+    <td width="50%" valign="top">
+      <a href="./docs/screenshots/room-directory.jpg"><img src="./docs/screenshots/room-directory.jpg" alt="Room directory with stream filter, room code, and available seats" width="100%"></a>
+      <br><strong>Find a practice room</strong><br>Browse listed rooms, filter by stream, or enter a shared room code.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="./docs/screenshots/create-room.jpg"><img src="./docs/screenshots/create-room.jpg" alt="Room creation form with a sample name, engineering stream, and unlisted visibility" width="100%"></a>
+      <br><strong>Host your own session</strong><br>Set a room name, choose a stream, and decide whether to list it in the directory.
+    </td>
+    <td width="50%" valign="top">
+      <a href="./docs/screenshots/room-invite.jpg"><img src="./docs/screenshots/room-invite.jpg" alt="Room details with shareable invite link, Copy link, and Open video call controls" width="100%"></a>
+      <br><strong>Invite your peers</strong><br>Share the room link and open the video call from the room details screen.
+    </td>
+  </tr>
+</table>
+
+### Inside a video room
+
+![Live video room with participant tile, microphone and camera toggles, screen sharing, leave, participant list, and chat controls](./docs/screenshots/video-room.jpg)
+
+The call screen keeps the participant view and session controls together. Camera and microphone are switched off in this sample screenshot.
+
+Select any screenshot to view it at full size. [Try the live workflow →](https://apnaplatform-app.onrender.com)
 
 ## Features
 
